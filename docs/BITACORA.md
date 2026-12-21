@@ -2,46 +2,41 @@
 
 La bitácora registra hitos, cambios de alcance, decisiones y validaciones. Añadir una entrada por cada sesión de trabajo significativa. No registrar credenciales ni datos sensibles.
 
-## 2026-12-20 — Inicio de documentación del proyecto
+## 2026-12-20 — Investigación técnica inicial
 
-### Contexto
-Se abrió el repositorio `TheNestorHD/KrotoBridgeMC`, inicialmente vacío, para centralizar el código y la documentación de KrotoBridge.
+### Kick
+- La documentación oficial confirma OAuth 2.1 con Authorization Code + PKCE S256 y servidor OAuth en id.kick.com.
+- Scopes identificados: user:read, channel:read, channel:rewards:read, channel:rewards:write, chat:write y events:subscribe.
+- La API enumera endpoints para listar/crear/editar/eliminar recompensas, consultar canjes, aceptar y rechazar canjes.
+- Eventos documentados: chat.message.sent, channel.reward.redemption.updated, livestream.status.updated y livestream.metadata.updated.
+- Los webhooks llevan ID de evento ULID, timestamp, tipo, versión y firma. La firma debe verificarse con clave pública dinámica de Kick.
+- La API ofrece POST /public/v1/chat y la documentación registra soporte de respuestas a mensajes; falta fijar el campo exacto del OpenAPI.
+- La API de canjes pendientes podría ayudar a reconciliar tras desconexiones; su alcance/retención debe probarse.
 
-### Requisitos consolidados
-- Minecraft 1.21.1 + NeoForge.
-- Mod exclusivamente de servidor.
-- Integración con el canal fijo de Kick de Eskro.
-- Una sola identidad OAuth: Eskro.
-- Autorización iniciada mediante `/kick auth` y enlace abierto en navegador.
-- Uso previsto de la cuenta Cloudflare de Eskro para el intermediario HTTPS.
-- Gestión de recompensas desde el juego, vinculadas por ID de Kick.
-- Entradas de texto opcionales u obligatorias.
-- Comandos de recompensa múltiples y personalizables mediante plantillas.
-- Dos modos: automático y sin gestión automática de puntos.
-- En modo automático, éxito acepta y fallo rechaza; Kick devuelve automáticamente los puntos al rechazar.
-- En modo sin gestión automática, el mod ejecuta y anuncia el resultado, pero no cambia el estado del canje.
-- Pausa/reanudación automáticas según directo en vivo y categoría Minecraft / Minecraft: Java Edition, en ambos modos.
-- Comandos de moderador configurables y respuestas en el chat de Kick.
-- Interfaces vanilla y administración exclusiva para OP.
-- Notificaciones configurables en Minecraft, Kick y Discord.
-- Logs locales con retención de 24 horas; archivo histórico en Discord.
-- SQLite propuesta para operaciones/cola y JSON para configuración.
+### Cloudflare
+- Se selecciona como primera candidata a prototipar: Worker HTTPS (workers.dev) como callback OAuth y webhook; almacenamiento temporal persistente; polling HTTPS saliente desde Minecraft.
+- Esta topología evita que el Worker tenga que abrir conexión al servidor y evita exponer puertos del hosting.
+- Se compararán Durable Objects con SQLite y Queues. Queues entrega al menos una vez, por lo que se exige deduplicación/idempotencia.
 
-### Aclaraciones críticas incorporadas
-- “Manual” significa gestión manual del canje desde Kick, no desde la interfaz del servidor.
-- En modo manual, la pausa no acepta, rechaza ni reembolsa canjes.
-- Un canje válido persistido antes de una caída del servidor debe recuperarse al reiniciar; se evita repetir efectos confirmados y se revisan los estados ambiguos.
-- Los fallos de Discord/notificaciones secundarias no deben convertir en fallido un canje cuya acción principal se completó.
+### Hardcore Revive
+- La ficha pública confirma una build 1.21.1 NeoForge 1.9.2 y documenta /revive player <name> y /revive lives <name> add|remove <n>.
+- La ficha indica dependencia en cliente y servidor: KrotoBridge puede ser server-side, pero Hardcore Revive requiere que los clientes también lo tengan.
+- Pendiente inspeccionar el JAR exacto para confirmar sintaxis real, resultado y método fiable para detectar éxito.
 
-### Estado técnico
-- El repositorio estaba vacío (sin archivos ni historial de implementación).
-- Todavía no se ha implementado código ni se ha generado una build.
-- La arquitectura Cloudflare, OAuth, eventos de Kick, endpoints/scopes, reply-to-message y el comando real de Hardcore Revive quedan sujetos a verificación técnica antes de codificar.
+### NeoForge
+- Documentación 1.21.1 consultada para configuración y networking.
+- Se mantiene el requisito de no registrar clases cliente ni exigir KrotoBridge en clientes vanilla.
+
+### Resultado y límites
+- Se creó docs/INVESTIGACION_TECNICA.md con fuentes y hallazgos.
+- Se actualizó la arquitectura para reflejar Worker + polling saliente como primera hipótesis.
+- No se ha creado aún scaffold ni código funcional.
+- No se da por confirmado el campo reply-to, el contrato completo de roles ni la reconciliación de canjes offline.
+- No se promete ejecución exactamente una vez; se conservará NEEDS_REVIEW ante resultados ambiguos.
 
 ### Próximos pasos
-1. Verificar documentación oficial vigente de Kick y registrar endpoints, scopes, eventos, límites y restricciones.
-2. Verificar NeoForge 1.21.1 y fijar Gradle/Java/toolchain.
-3. Verificar artefacto/versión/comandos de Hardcore Revive.
-4. Diseñar y probar el flujo OAuth/Cloudflare sin exponer secretos.
-5. Definir esquema SQLite y estrategia de recuperación idempotente.
-6. Crear scaffold Gradle y primera carga de mod en servidor dedicado.
+1. Obtener OpenAPI completo y cerrar contratos de chat/rewards/events.
+2. Descargar/inspeccionar Hardcore Revive 1.9.2.
+3. Fijar Gradle, Java y MDK de NeoForge 1.21.1.
+4. Crear scaffold y probar carga en servidor dedicado.
+5. Prototipar Worker y flujo de webhook/polling antes de conectar recompensas reales.
