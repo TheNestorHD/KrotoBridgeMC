@@ -56,3 +56,21 @@ La bitácora registra hitos, cambios de alcance, decisiones y validaciones. Aña
 - No se añadieron comandos ni interfaces hasta validar el scaffold compilando.
 - No se incluyó Gradle Wrapper porque el JAR del wrapper es binario y esta primera carga de archivos se hizo mediante GitHub Contents API; CI instala Gradle 8.14.3 directamente.
 - No se ha ejecutado todavía una build local ni se ha confirmado el resultado de GitHub Actions. El scaffold es código inicial, no una build verificada.
+
+## 2026-12-21 — Scripts Windows y guía de Cloudflare/Kick
+
+### Archivos añadidos
+- Build-KrotoBridge.ps1: comprueba Java 21, instala Eclipse Temurin JDK 21 mediante winget si falta, descarga Gradle 8.14.3, ejecuta clean build y copia el JAR instalable a dist.
+- Compilar-KrotoBridge.cmd: lanzador de doble clic para el script PowerShell.
+- docs/CLOUDFLARE_Y_KICK.md: preparación de Cloudflare workers.dev, aplicación Kick, scopes, secretos, webhook, Durable Objects SQLite y conexión prevista con el servidor.
+
+### Validación
+- La ejecución inicial de GitHub Actions para el scaffold terminó en SUCCESS con Java 21 y Gradle 8.14.3.
+- El script PowerShell todavía requiere prueba en Windows real/limpio.
+- La guía deja explícito que el Worker funcional aún no está implementado: no registrar callback/webhook ni desplegar el Worker de ejemplo hasta recibir el código final.
+- No se solicitan ni guardan credenciales. Client Secret y tokens deben introducirse directamente como secretos de Cloudflare.
+
+### Próximo paso
+- Probar Build-KrotoBridge.ps1 en Windows 10/11.
+- Implementar el Worker y su contrato de polling/OAuth/webhooks.
+- Implementar la conexión del mod con el Worker; el scaffold actual no contiene aún comandos ni funciones de integración.
