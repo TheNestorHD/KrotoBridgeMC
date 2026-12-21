@@ -2,7 +2,7 @@
 
 Mod exclusivamente de servidor para Minecraft **1.21.1 + NeoForge**, destinado a integrar un servidor Minecraft con el canal de Kick de Eskro.
 
-> **Estado:** definición funcional e investigación técnica inicial. Todavía no hay una build funcional ni integración implementada. Los contratos exactos de Kick, el transporte Cloudflare y el adaptador Hardcore Revive requieren pruebas de integración.
+> **Estado:** scaffold inicial de NeoForge creado; build e integración aún no validados. Los contratos exactos de Kick, el transporte Cloudflare y el adaptador Hardcore Revive requieren pruebas de integración.
 
 ## Objetivos
 
@@ -37,4 +37,4 @@ No guardar tokens, secretos OAuth, claves de webhook ni credenciales en Git. Los
 
 ## Estado actual
 
-Se consolidaron los requisitos y se realizó una primera investigación documental. Kick confirma endpoints de gestión de recompensas, canjes y webhooks firmados. La topología Worker + polling saliente desde Minecraft es la primera candidata para evitar puertos entrantes. Aún faltan pruebas de API, revisión del artefacto de Hardcore Revive y el scaffold Gradle.
+Se consolidaron los requisitos, se realizó una primera investigación documental y se creó un scaffold Gradle/NeoForge 1.21.1 con Java 21, punto de entrada server-side y workflow de compilación. Aún falta ejecutar y validar la build, implementar comandos e integraciones, probar Kick/Cloudflare y revisar el artefacto de Hardcore Revive.
