@@ -1,0 +1,27 @@
+# Gradle
+.gradle/
+build/
+out/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Local Minecraft runs
+run/
+runs/
+
+# Local secrets and runtime data
+secrets/
+config/krotobridge/
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.*
+!*.env.example
+
+# OS
+.DS_Store
+Thumbs.db
