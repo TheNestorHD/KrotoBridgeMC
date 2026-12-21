@@ -40,3 +40,19 @@ La bitácora registra hitos, cambios de alcance, decisiones y validaciones. Aña
 3. Fijar Gradle, Java y MDK de NeoForge 1.21.1.
 4. Crear scaffold y probar carga en servidor dedicado.
 5. Prototipar Worker y flujo de webhook/polling antes de conectar recompensas reales.
+
+## 2026-12-20 — Scaffold inicial NeoForge
+
+### Archivos añadidos
+- settings.gradle y build.gradle con ModDevGradle.
+- gradle.properties fijando Minecraft 1.21.1, NeoForge 21.1.268 y Java 21.
+- Punto de entrada Java KrotoBridgeMod sin referencias a clases cliente.
+- Metadata neoforge.mods.toml declarando carga server-side.
+- .gitignore para builds, datos locales y secretos.
+- GitHub Actions para compilar con Java 21 y Gradle 8.14.3.
+
+### Decisiones de prudencia
+- No se añadió todavía Hardcore Revive como dependencia Gradle obligatoria: falta verificar mod ID, coordenadas/repositorio y contrato binario del JAR 1.9.2.
+- No se añadieron comandos ni interfaces hasta validar el scaffold compilando.
+- No se incluyó Gradle Wrapper porque el JAR del wrapper es binario y esta primera carga de archivos se hizo mediante GitHub Contents API; CI instala Gradle 8.14.3 directamente.
+- No se ha ejecutado todavía una build local ni se ha confirmado el resultado de GitHub Actions. El scaffold es código inicial, no una build verificada.
